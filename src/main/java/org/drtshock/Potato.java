@@ -11,7 +11,7 @@ import java.util.List;
  */
 public class Potato implements Tuber {
 
-    private final List<Condiment> condiments = new ArrayList<Condiment>();
+    private final List<Condiment> condiments = new ArrayList<>();
 
     public static void main(String[] args) {
         final Potato potato = new Potato();
@@ -75,15 +75,22 @@ public class Potato implements Tuber {
      * @throws OvenException if the oven encounters an internal exception
      */
     public boolean isPutIntoOven() throws OvenException {
+        HttpURLConnection connection = null;
         try {
-            final URL url = new URL("https://www.google.com/search?q=potato");
-            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            final URL url = java.net.URI.create("https://www.google.com/search?q=potato").toURL();
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
             connection.setRequestMethod("GET");
             connection.connect();
             int inOven = connection.getResponseCode();
             return inOven == 200;
         } catch (IOException ex) {
             throw new OvenException(ex);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
         }
     }
 
@@ -123,7 +130,7 @@ public class Potato implements Tuber {
     /**
      * A type of food added to tubers.
      */
-    private class Condiment {
+    private static class Condiment {
         private final String name;
         private final boolean delicious;
 
